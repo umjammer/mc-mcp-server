@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 by Naohide Sano, All rights reserved.
+ * Copyright (c) 2026 by Naohide Sano, All rights reserved.
  *
  * Programmed by Naohide Sano
  */
@@ -27,7 +27,7 @@ import java.util.Map;
  * and collision shapes from PrismarineJS minecraft-data.
  *
  * @author <a href="mailto:umjammer@gmail.com">Naohide Sano</a> (nsano)
- * @version 0.00 2025-04-10 nsano initial version <br>
+ * @version 0.00 2026-10-02 nsano initial version <br>
  */
 final class GameData {
 

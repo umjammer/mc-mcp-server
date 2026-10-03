@@ -24,7 +24,6 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
  * @author <a href="mailto:umjammer@gmail.com">Naohide Sano</a> (nsano)
  * @version 0.00 ${date} nsano initial version <br>
  */
-//@EnabledIf("localPropertiesExists")
 @PropsEntity(url = "file:local.properties")
 class TestCase {
 
