@@ -32,6 +32,8 @@ class World {
 
     private volatile int minY = -64;
     private volatile int height = 384;
+    /** size of minecraft:worldgen/biome registry, needed to read the global biome palette */
+    private volatile int biomeCount = 64;
 
     private static long key(int chunkX, int chunkZ) {
         return ((long) chunkX << 32) | (chunkZ & 0xffffffffL);
@@ -42,6 +44,10 @@ class World {
         chunks.clear();
         this.minY = minY;
         this.height = height;
+    }
+
+    void setBiomeCount(int biomeCount) {
+        this.biomeCount = biomeCount;
     }
 
     int minY() {
@@ -56,8 +62,9 @@ class World {
         ByteBuf buf = Unpooled.wrappedBuffer(data);
         List<ChunkSection> sections = new ArrayList<>();
         int count = height >> 4;
+        int blockStateCount = GameData.blockStateCount();
         for (int i = 0; i < count && buf.isReadable(); i++) {
-            sections.add(MinecraftTypes.readChunkSection(buf));
+            sections.add(MinecraftTypes.readChunkSection(buf, blockStateCount, biomeCount));
         }
         chunks.put(key(chunkX, chunkZ), sections.toArray(ChunkSection[]::new));
     }

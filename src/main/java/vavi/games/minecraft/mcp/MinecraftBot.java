@@ -105,7 +105,6 @@ import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.Serv
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundMovePlayerRotPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundPlayerActionPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundSetCarriedItemPacket;
-import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundSwingPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundUseItemOnPacket;
 
 import static java.lang.System.getLogger;
@@ -285,12 +284,15 @@ class MinecraftBot {
 
     private void handle(Packet packet) {
         if (packet instanceof ClientboundRegistryDataPacket p) {
-            if (p.getRegistry().asString().equals("minecraft:dimension_type")) {
+            String registry = p.getRegistry().asString();
+            if (registry.equals("minecraft:dimension_type")) {
                 dimensionTypes.clear();
                 for (RegistryEntry e : p.getEntries()) {
-                    NbtMap data = e.getData();
+                    NbtMap data = e.getData() instanceof NbtMap m ? m : null;
                     dimensionTypes.add(data != null ? new int[] {data.getInt("min_y", -64), data.getInt("height", 384)} : new int[] {-64, 384});
                 }
+            } else if (registry.equals("minecraft:worldgen/biome")) {
+                world.setBiomeCount(p.getEntries().size());
             }
         } else if (packet instanceof ClientboundLoginPacket p) {
             entityId = p.getEntityId();
@@ -306,7 +308,7 @@ class MinecraftBot {
             pitch = (r.contains(PositionElement.X_ROT) ? pitch : 0) + p.getXRot();
             velocityY = 0;
             teleports.incrementAndGet();
-            send(new ServerboundAcceptTeleportationPacket(p.getId()));
+            send(new ServerboundAcceptTeleportationPacket(p.getId(), x, y, z, yaw, pitch));
             send(new ServerboundMovePlayerPosRotPacket(false, false, x, y, z, yaw, pitch));
             logger.log(Level.DEBUG, "teleported to " + getPosition());
             if (spawned.getCount() > 0) {
@@ -352,7 +354,7 @@ class MinecraftBot {
             health = p.getHealth();
             if (health <= 0) {
                 logger.log(Level.INFO, "Bot died, respawning");
-                send(new ServerboundClientCommandPacket(ClientCommand.RESPAWN));
+                send(new ServerboundClientCommandPacket(ClientCommand.PERFORM_RESPAWN));
             }
         } else if (packet instanceof ClientboundGameEventPacket p) {
             if (p.getNotification() == GameEvent.CHANGE_GAME_MODE && p.getValue() instanceof GameMode mode) {
@@ -367,9 +369,9 @@ class MinecraftBot {
         } else if (packet instanceof ClientboundEntityPositionSyncPacket p) {
             EntityState e = entities.get(p.getId());
             if (e != null) {
-                e.x = p.getPosition().getX();
-                e.y = p.getPosition().getY();
-                e.z = p.getPosition().getZ();
+                e.x = p.getEndPosition().getX();
+                e.y = p.getEndPosition().getY();
+                e.z = p.getEndPosition().getZ();
             }
         } else if (packet instanceof ClientboundTeleportEntityPacket p) {
             EntityState e = entities.get(p.getId());
@@ -1138,7 +1140,6 @@ class MinecraftBot {
             send(new ServerboundUseItemOnPacket(against, face, Hand.MAIN_HAND,
                     (float) (hit.getX() - against.getX()), (float) (hit.getY() - against.getY()), (float) (hit.getZ() - against.getZ()),
                     false, false, sequence.incrementAndGet()));
-            send(new ServerboundSwingPacket(Hand.MAIN_HAND));
             send(new ServerboundPlayerInputPacket(false, false, false, false, false, false, false));
             return waitFor(() -> world.getBlock(p.getX(), p.getY(), p.getZ()) != before, 2000);
         }
@@ -1214,7 +1215,6 @@ class MinecraftBot {
         Direction face = faceToward(bx, by, bz);
         lookAt(center(pos), true);
         send(new ServerboundPlayerActionPacket(PlayerAction.START_DIGGING, pos, face, sequence.incrementAndGet()));
-        send(new ServerboundSwingPacket(Hand.MAIN_HAND));
         if (gameMode != GameMode.CREATIVE) {
             // the server finishes the block by itself when breaking time has passed (delayed destroy)
             Thread.sleep(TICK_MS);
@@ -1226,7 +1226,6 @@ class MinecraftBot {
                 send(new ServerboundPlayerActionPacket(PlayerAction.CANCEL_DIGGING, pos, face, sequence.incrementAndGet()));
                 throw new IllegalStateException("Timed out digging " + block.name());
             }
-            if (i % 5 == 4) send(new ServerboundSwingPacket(Hand.MAIN_HAND));
             Thread.sleep(TICK_MS);
         }
         return block;
@@ -1262,7 +1261,6 @@ class MinecraftBot {
                 tick(teleportsBefore);
             }
             send(new ServerboundUseItemOnPacket(against, Direction.UP, Hand.MAIN_HAND, 0.5f, 1f, 0.5f, false, false, sequence.incrementAndGet()));
-            send(new ServerboundSwingPacket(Hand.MAIN_HAND));
             world.setBlock(cx, by, cz, predicted); // client side prediction, the server sends the real state
             placed.add(Vector3i.from(cx, by, cz));
             fallToGround(teleportsBefore);

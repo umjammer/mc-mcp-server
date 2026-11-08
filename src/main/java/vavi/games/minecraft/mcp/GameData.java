@@ -45,6 +45,7 @@ final class GameData {
     private static final List<BlockInfo> blocks = new ArrayList<>();
     /** index: minStateId of {@link #blocks}, for binary search */
     private static int[] minStateIds;
+    private static int blockStateCount;
     private static final Map<String, BlockInfo> blocksByName = new HashMap<>();
 
     private static final List<String> items = new ArrayList<>();
@@ -62,6 +63,7 @@ final class GameData {
         }
         blocks.sort((a, b) -> Integer.compare(a.minStateId(), b.minStateId()));
         minStateIds = blocks.stream().mapToInt(BlockInfo::minStateId).toArray();
+        blockStateCount = blocks.stream().mapToInt(BlockInfo::maxStateId).max().orElse(0) + 1;
 
         for (String line : lines("items.txt")) {
             itemsByName.put(line, items.size());
@@ -91,6 +93,11 @@ final class GameData {
     /** @param name without "minecraft:" */
     static BlockInfo block(String name) {
         return blocksByName.get(stripNamespace(name));
+    }
+
+    /** @return the size of the block state registry (the global palette) */
+    static int blockStateCount() {
+        return blockStateCount;
     }
 
     static String blockName(int stateId) {
