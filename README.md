@@ -2,10 +2,11 @@
 [![Java CI](https://github.com/umjammer/mc-mcp-server/actions/workflows/maven.yml/badge.svg)](https://github.com/umjammer/mc-mcp-server/actions/workflows/maven.yml)
 [![CodeQL](https://github.com/umjammer/mc-mcp-server/actions/workflows/codeql.yml/badge.svg)](https://github.com/umjammer/mc-mcp-server/actions/workflows/codeql.yml)
 ![Java](https://img.shields.io/badge/Java-25-b07219)
+[![Minecraft](https://img.shields.io/badge/Minecraft-26.3-green)](https://www.minecraft.net/)
 
 # mc-mcp-server
 
-<img alt="image" src="src/test/resources/SS.png" width="480" /> &nbsp;&nbsp;claude opus5.5 build the castle
+<img alt="image" src="src/test/resources/duke_mc_mcp.png" width="160" />
 
 ⛏️ Model Context Protocol server for Minecraft.
 
@@ -15,7 +16,9 @@
 
 ## Usage
 
-the bot joins a minecraft java edition **1.21.7** server as an offline player,
+<img alt="image" src="src/test/resources/SS.png" width="480" /> &nbsp;&nbsp;claude opus5.5 build the castle
+
+the bot joins a minecraft java edition **26.3** server as an offline player,
 so the server needs `online-mode=false`. op the bot (`/op LLMBot`) if you want it to run commands.
 
 ```
@@ -65,3 +68,9 @@ regenerate them when mcprotocollib's protocol version changes.
  * https://github.com/yuniko-software/minecraft-mcp-server
 
 ## TODO
+
+- rename to `vavi-mcp-minecraft`
+
+---
+
+<sub>image designed by @umjammer, drawn by nano banana</sub>

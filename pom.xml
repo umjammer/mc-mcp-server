@@ -12,7 +12,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.12.1</version>
+        <version>3.16.0</version>
         <configuration>
           <release>25</release>
         </configuration>
@@ -20,7 +20,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.2.5</version>
+        <version>3.6.0</version>
         <configuration>
           <argLine>
             -Djava.util.logging.config.file=${project.build.testOutputDirectory}/logging.properties
@@ -99,13 +99,13 @@
       <dependency>
         <groupId>io.netty</groupId>
         <artifactId>netty-bom</artifactId>
-        <version>4.2.18.Final</version>
+        <version>4.2.20.Final</version>
         <type>pom</type>
       </dependency>
       <dependency>
         <groupId>io.modelcontextprotocol.sdk</groupId>
         <artifactId>mcp-bom</artifactId>
-        <version>2.0.1</version>
+        <version>2.1.0</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -116,15 +116,18 @@
     <dependency>
       <groupId>io.modelcontextprotocol.sdk</groupId>
       <artifactId>mcp</artifactId>
-      <version>2.0.1</version>
       <exclusions>
+        <exclusion>
+          <groupId>tools.jackson.core</groupId>
+          <artifactId>jackson-databind</artifactId>
+        </exclusion>
         <exclusion>
           <groupId>tools.jackson.core</groupId>
           <artifactId>jackson-core</artifactId>
         </exclusion>
         <exclusion>
-          <groupId>tools.jackson.core</groupId>
-          <artifactId>jackson-databind</artifactId>
+          <groupId>tools.jackson.dataformat</groupId>
+          <artifactId>jackson-dataformat-yaml</artifactId>
         </exclusion>
         <exclusion>
           <groupId>io.projectreactor</groupId>
@@ -133,24 +136,29 @@
       </exclusions>
     </dependency>
 <dependency>
-  <groupId>tools.jackson.core</groupId>
-  <artifactId>jackson-core</artifactId>
-  <version>3.2.3</version>
-</dependency>
-<dependency>
-  <groupId>tools.jackson.core</groupId>
-  <artifactId>jackson-databind</artifactId>
-  <version>3.2.3</version>
+  <groupId>tools.jackson.dataformat</groupId>
+  <artifactId>jackson-dataformat-yaml</artifactId>
+  <version>3.3.0</version>
 </dependency>
 <dependency>
   <groupId>io.projectreactor</groupId>
   <artifactId>reactor-core</artifactId>
-  <version>3.8.7</version>
+  <version>3.8.8</version>
+</dependency>
+<dependency>
+<groupId>tools.jackson.core</groupId>
+<artifactId>jackson-databind</artifactId>
+<version>3.2.4</version>
+</dependency>
+<dependency>
+  <groupId>tools.jackson.core</groupId>
+  <artifactId>jackson-core</artifactId>
+  <version>3.3.0</version>
 </dependency>
     <dependency>
-      <groupId>org.geysermc.mcprotocollib</groupId>
-      <artifactId>protocol</artifactId>
-      <version>1.21.7-1</version>
+      <groupId>com.github.GeyserMC</groupId> <!-- com.github.GeyserMC / org.geysermc.mcprotocollib -->
+      <artifactId>MCProtocolLib</artifactId> <!-- MCProtocolLib / protocol -->
+      <version>3fbc5a07a3</version>
       <exclusions>
         <exclusion>
           <groupId>io.netty</groupId>
@@ -177,17 +185,17 @@
 <dependency>
   <groupId>io.netty</groupId>
   <artifactId>netty-codec-http</artifactId>
-  <version>4.2.18.Final</version>
+  <version>4.2.20.Final</version>
 </dependency>
 <dependency>
   <groupId>io.netty</groupId>
   <artifactId>netty-common</artifactId>
-  <version>4.2.18.Final</version>
+  <version>4.2.20.Final</version>
 </dependency>
 <dependency>
   <groupId>com.google.code.gson</groupId>
   <artifactId>gson</artifactId>
-  <version>2.14.0</version>
+  <version>2.15.0</version>
 </dependency>
     <dependency>
       <groupId>commons-cli</groupId>
@@ -205,7 +213,7 @@
     <dependency>
       <groupId>com.github.umjammer</groupId>
       <artifactId>vavi-commons</artifactId>
-      <version>1.1.24</version>
+      <version>1.1.25</version>
     </dependency>
 
     <dependency>
