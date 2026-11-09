@@ -22,6 +22,12 @@ so the server needs `online-mode=false`. op the bot (`/op LLMBot`) if you want i
 java -cp ... vavi.games.minecraft.mcp.MinecraftBotMCP [-host localhost] [-port 25565] [-username LLMBot]
 ```
 
+or build the fat jar with `mvn package` and run
+
+```
+java -jar target/mc-mcp-server-*-all.jar [-host localhost] [-port 25565] [-username LLMBot]
+```
+
 ### tools
 
 | name | description |
