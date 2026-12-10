@@ -1214,16 +1214,16 @@ class MinecraftBot {
         equipBestTool(block.name());
         Direction face = faceToward(bx, by, bz);
         lookAt(center(pos), true);
-        send(new ServerboundPlayerActionPacket(PlayerAction.START_DIGGING, pos, face, sequence.incrementAndGet()));
+        send(new ServerboundPlayerActionPacket(PlayerAction.START_DESTROY_BLOCK, pos, face, sequence.incrementAndGet()));
         if (gameMode != GameMode.CREATIVE) {
             // the server finishes the block by itself when breaking time has passed (delayed destroy)
             Thread.sleep(TICK_MS);
-            send(new ServerboundPlayerActionPacket(PlayerAction.FINISH_DIGGING, pos, face, sequence.incrementAndGet()));
+            send(new ServerboundPlayerActionPacket(PlayerAction.STOP_DESTROY_BLOCK, pos, face, sequence.incrementAndGet()));
         }
         long until = System.currentTimeMillis() + 60_000;
         for (int i = 0; world.getBlock(bx, by, bz) == state; i++) {
             if (System.currentTimeMillis() > until) {
-                send(new ServerboundPlayerActionPacket(PlayerAction.CANCEL_DIGGING, pos, face, sequence.incrementAndGet()));
+                send(new ServerboundPlayerActionPacket(PlayerAction.ABORT_DESTROY_BLOCK, pos, face, sequence.incrementAndGet()));
                 throw new IllegalStateException("Timed out digging " + block.name());
             }
             Thread.sleep(TICK_MS);
