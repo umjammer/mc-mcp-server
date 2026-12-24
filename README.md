@@ -2,11 +2,11 @@
 [![Java CI](https://github.com/umjammer/mc-mcp-server/actions/workflows/maven.yml/badge.svg)](https://github.com/umjammer/mc-mcp-server/actions/workflows/maven.yml)
 [![CodeQL](https://github.com/umjammer/mc-mcp-server/actions/workflows/codeql.yml/badge.svg)](https://github.com/umjammer/mc-mcp-server/actions/workflows/codeql.yml)
 ![Java](https://img.shields.io/badge/Java-25-b07219)
-[![Minecraft](https://img.shields.io/badge/Minecraft-26.4-green)](https://www.minecraft.net/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-26.3%20|%2026.4-green)](https://www.minecraft.net/)
 
 # mc-mcp-server
 
-<img alt="image" src="src/test/resources/duke_mc_mcp.png" width="160" />
+<img alt="image" src="server/src/test/resources/duke_mc_mcp.png" width="160" />
 
 ⛏️ Model Context Protocol server for Minecraft.
 
@@ -16,20 +16,18 @@
 
 ## Usage
 
-<img alt="image" src="src/test/resources/SS.png" width="480" /> &nbsp;&nbsp;claude opus5.5 build the castle
+<img alt="image" src="server/src/test/resources/SS.png" width="480" /> &nbsp;&nbsp;claude opus5.5 build the castle
 
-the bot joins a minecraft java edition **26.4** server as an offline player,
+the bot joins a minecraft java edition **26.3** or **26.4** server as an offline player,
 so the server needs `online-mode=false`. op the bot (`/op LLMBot`) if you want it to run commands.
 
-```
-java -cp ... vavi.games.minecraft.mcp.MinecraftBotMCP [-host localhost] [-port 25565] [-username LLMBot]
-```
-
-or build the fat jar with `mvn package` and run
+build the fat jar with `mvn package` and run
 
 ```
-java -jar target/mc-mcp-server-*-all.jar [-host localhost] [-port 25565] [-username LLMBot]
+java -jar target/mc-mcp-server-*-all.jar [-mc 26.3] [-host localhost] [-port 25565] [-username LLMBot]
 ```
+
+`-mc` is the minecraft version of the server, `26.3` (default) or `26.4`.
 
 ### tools
 
@@ -54,12 +52,22 @@ java -jar target/mc-mcp-server-*-all.jar [-host localhost] [-port 25565] [-usern
 
 the bot walks through leaves by digging them, and picks the best tool (axe, pickaxe, shovel, hoe) for digging.
 
-### game data
+### minecraft versions
 
-`src/main/resources/vavi/games/minecraft/mcp/{blocks.tsv,items.txt}` are generated from the vanilla server's data reports
-(`java -DbundlerMainClass=net.minecraft.data.Main -jar server.jar --reports`)
-and [minecraft-data](https://github.com/PrismarineJS/minecraft-data)'s block collision shapes.
-regenerate them when mcprotocollib's protocol version changes.
+what depends on the minecraft version is in a plugin, the rest doesn't know mcprotocollib.
+
+| module | |
+|--------|-|
+| `core` | the bot, the mcp server and the plugin api (`vavi.games.minecraft.mcp.spi`) |
+| `plugins/common` | plugin source shared by the versions, compiled against each mcprotocollib |
+| `plugins/26.3`, `plugins/26.4` | the plugins: differences of the version and its game data |
+| `server` | packaging: puts each plugin and its mcprotocollib in `plugins/${version}/` of the fat jar, loaded by its own class loader |
+
+to add a version
+
+1. copy `plugins/26.4`, change the version in `pom.xml`, the provider class and `META-INF/services`
+2. generate the game data `blocks.tsv` and `items.txt` by [`tools/GenerateGameData.java`](tools/GenerateGameData.java) with the vanilla server of the version (usage is in the source)
+3. add the module and the mcprotocollib version to `pom.xml`, and the dependency and the unpack execution to `server/pom.xml`
 
 ## References
 
