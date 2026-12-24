@@ -39,6 +39,7 @@ import org.geysermc.mcprotocollib.protocol.data.game.PlayerListEntry;
 import org.geysermc.mcprotocollib.protocol.data.game.RegistryEntry;
 import org.geysermc.mcprotocollib.protocol.data.game.chunk.ChunkSection;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.player.Hand;
+import org.geysermc.mcprotocollib.protocol.data.game.entity.player.HandPreference;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.player.PlayerAction;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.player.PlayerSpawnInfo;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.player.PositionElement;
@@ -49,7 +50,11 @@ import org.geysermc.mcprotocollib.protocol.data.game.inventory.ShiftClickItemAct
 import org.geysermc.mcprotocollib.protocol.data.game.item.ItemStack;
 import org.geysermc.mcprotocollib.protocol.data.game.level.block.BlockChangeEntry;
 import org.geysermc.mcprotocollib.protocol.data.game.level.notify.GameEvent;
+import org.geysermc.mcprotocollib.protocol.data.game.setting.ChatVisibility;
+import org.geysermc.mcprotocollib.protocol.data.game.setting.ParticleStatus;
+import org.geysermc.mcprotocollib.protocol.data.game.setting.SkinPart;
 import org.geysermc.mcprotocollib.protocol.packet.common.clientbound.ClientboundPingPacket;
+import org.geysermc.mcprotocollib.protocol.packet.common.serverbound.ServerboundClientInformationPacket;
 import org.geysermc.mcprotocollib.protocol.packet.common.serverbound.ServerboundPongPacket;
 import org.geysermc.mcprotocollib.protocol.packet.configuration.clientbound.ClientboundRegistryDataPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundLoginPacket;
@@ -115,6 +120,8 @@ abstract class ProtocolLibClient implements GameClient {
     private static final Logger logger = getLogger(ProtocolLibClient.class.getName());
 
     private static final int INVENTORY_SIZE = 46;
+    /** [chunk] */
+    private static final int RENDER_DISTANCE = 8;
 
     private final ClientSession session;
     private final GameListener listener;
@@ -176,6 +183,9 @@ abstract class ProtocolLibClient implements GameClient {
             }
         } else if (packet instanceof ClientboundLoginPacket p) {
             applySpawnInfo(p.getCommonPlayerSpawnInfo());
+            // without this the server doesn't tell other players to show the outer skin layer, and sends only the nearest chunks
+            send(new ServerboundClientInformationPacket("en_us", RENDER_DISTANCE, ChatVisibility.FULL, true,
+                    List.of(SkinPart.VALUES), HandPreference.RIGHT_HAND, false, true, ParticleStatus.MINIMAL));
         } else if (packet instanceof ClientboundRespawnPacket p) {
             applySpawnInfo(p.getCommonPlayerSpawnInfo());
         } else if (packet instanceof ClientboundPlayerPositionPacket p) {

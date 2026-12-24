@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ServiceLoader;
 import java.util.concurrent.Callable;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -91,6 +92,11 @@ public class MinecraftBotMCP {
         registerChatTools(server, bot);
         registerBuildTools(server, bot);
 
+        // tools of other modules
+        for (ToolProvider tools : ServiceLoader.load(ToolProvider.class, MinecraftBotMCP.class.getClassLoader())) {
+            tools.register(server);
+        }
+
         return server.build();
     }
 
@@ -99,7 +105,7 @@ public class MinecraftBotMCP {
     /**
      * @param properties property name to json schema, a property is required unless it has {@code "optional": true}
      */
-    static String createSchema(Map<String, Map<String, ?>> properties) {
+    public static String createSchema(Map<String, Map<String, ?>> properties) {
         Map<String, Object> schema = new LinkedHashMap<>();
         schema.put("$schema", "http://json-schema.org/draft-07/schema#");
         schema.put("type", "object");
@@ -117,7 +123,7 @@ public class MinecraftBotMCP {
         return gson.toJson(schema);
     }
 
-    static Tool tool(String name, String description, String schema) {
+    public static Tool tool(String name, String description, String schema) {
         return Tool.builder(name)
                 .description(description)
                 .inputSchema(McpJsonDefaults.getMapper(), schema)
@@ -132,7 +138,7 @@ public class MinecraftBotMCP {
     }
 
     /** runs a (blocking) tool body off the transport thread, exceptions become error results */
-    static BiFunction<McpAsyncServerExchange, CallToolRequest, Mono<CallToolResult>> handler(Function<Map<String, Object>, Callable<String>> body) {
+    public static BiFunction<McpAsyncServerExchange, CallToolRequest, Mono<CallToolResult>> handler(Function<Map<String, Object>, Callable<String>> body) {
         return (exchange, request) -> Mono.fromCallable(() -> {
                     try {
                         return result(body.apply(request.arguments() != null ? request.arguments() : Map.of()).call(), false);

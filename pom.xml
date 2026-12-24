@@ -12,6 +12,8 @@
     <module>core</module>
     <module>plugins/26.3</module>
     <module>plugins/26.4</module>
+    <module>speech</module>
+    <module>video</module>
     <module>server</module>
   </modules>
 

@@ -28,7 +28,7 @@ import vavi.games.minecraft.mcp.spi.GameClientProvider;
  * @author <a href="mailto:umjammer@gmail.com">Naohide Sano</a> (nsano)
  * @version 0.00 2026-12-24 nsano initial version <br>
  */
-final class PluginLoader {
+public final class PluginLoader {
 
     private PluginLoader() {}
 
@@ -71,7 +71,7 @@ final class PluginLoader {
      * @param version minecraft version, e.g. "26.3"
      * @throws IllegalArgumentException no plugin for the version
      */
-    static GameClientProvider load(String version) {
+    public static GameClientProvider load(String version) {
         ClassLoader parent = PluginLoader.class.getClassLoader();
         URL service = version.matches("[\\w.-]+") ? parent.getResource("plugins/" + version + "/" + SERVICE) : null;
         if (service == null) throw new IllegalArgumentException("No plugin for minecraft " + version);

@@ -52,6 +52,57 @@ java -jar target/mc-mcp-server-*-all.jar [-mc 26.3] [-host localhost] [-port 255
 
 the bot walks through leaves by digging them, and picks the best tool (axe, pickaxe, shovel, hoe) for digging.
 
+### make a video
+
+bots perform a script on a stage in minecraft, AquesTalk speaks the lines and an mp4 comes out.
+[`video/examples/making-of/making-of.json`](video/examples/making-of/making-of.json) is ゆっくり解説 of how it works, made by itself.
+
+| tool | description |
+|------|-------------|
+| create-video | makes an mp4 from a script (json), returns at once. `from`: `voice` everything (default), `render` keeps the take (after changing cameras), `edit` keeps the picture too |
+| video-status | progress or result |
+
+```
+script.json ─ voice (AquesTalk10, intel java) ─ take (server + bots + client with ReplayMod) ─ render (ReplayMod) ─ edit (ffmpeg) ─ mp4
+```
+
+| module | |
+|--------|-|
+| `speech` | text to wave files by vavi-speech2, runs on x86_64 java because AquesTalk is intel only |
+| `video` | script, timeline, stage, slides, subtitles, music, editing and the mcp tools |
+| `director` | client mod (fabric, not a part of the maven build): skins of offline players, joins the stage, drives ReplayMod |
+
+the script has `cast`, `setup` (server commands which build the stage), `cameras`, `slides` and `lines`, see
+[`VideoScript.java`](video/src/main/java/vavi/games/minecraft/video/VideoScript.java). one line is
+
+```json
+{ "who": "Marisa", "text": "スクリーンに注目だぜ。", "emote": "point", "camera": "screen", "slide": "script" }
+```
+
+emotes are `talk_a`, `talk_b`, `listen`, `point`, `think`, `proud`, `surprise`, `wave`, `cheer`
+([Emotecraft](https://modrinth.com/plugin/emotecraft) format, in `video/src/main/resources/emotes`).
+
+nothing is played while a video is made: voices are written to files and the client has no sound device.
+
+#### setup
+
+tested on an apple silicon mac only.
+
+1. [Prism Launcher](https://prismlauncher.org/) with a 26.3 fabric instance started once (libraries, assets and java are taken from it)
+2. `tmp/video/server`: `fabric-server.jar` ([fabric server launcher](https://fabricmc.net/use/server/) for 26.3), `eula.txt` agreed by you, `mods/` with fabric-api, Emotecraft and PlayerAnimationLibrary
+3. `tmp/video/client/mods`: fabric-api, Emotecraft, PlayerAnimationLibrary and [ReplayMod](https://modrinth.com/mod/replaymod)
+4. ffmpeg, an x86_64 java 25, and [vavi-speech2](https://github.com/umjammer/vavi-speech2) with the AquesTalk key in its `local.properties` and the sudachi dictionary
+5. `mvn package`, and `(cd director && ./gradlew build)` by java 25
+
+paths are overridden by `video.properties` in the working directory, the keys are in
+[`Config.java`](video/src/main/java/vavi/games/minecraft/video/Config.java). without mcp
+
+```
+java -cp target/mc-mcp-server-*-all.jar vavi.games.minecraft.video.VideoMaker script.json out.mp4 [voice|render|edit] [video.properties]
+```
+
+before publishing a video check the licenses of AquesTalk and the characters. `director` links ReplayMod (GPL-3).
+
 ### minecraft versions
 
 what depends on the minecraft version is in a plugin, the rest doesn't know mcprotocollib.
@@ -74,6 +125,9 @@ to add a version
  * https://github.com/GeyserMC/MCProtocolLib
  * https://github.com/modelcontextprotocol/java-sdk
  * https://github.com/yuniko-software/minecraft-mcp-server
+ * https://github.com/ReplayMod/ReplayMod
+ * https://github.com/KosmX/emotes
+ * https://github.com/umjammer/vavi-speech2
 
 ## TODO
 

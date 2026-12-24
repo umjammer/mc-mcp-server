@@ -57,17 +57,17 @@ import static java.lang.System.getLogger;
  * @author <a href="mailto:umjammer@gmail.com">Naohide Sano</a> (nsano)
  * @version 0.00 2026-10-02 nsano initial version <br>
  */
-class MinecraftBot {
+public class MinecraftBot {
 
     private static final Logger logger = getLogger(MinecraftBot.class.getName());
 
     // Type Definitions
 
-    record InventoryItem(String name, int count, int slot) {}
+    public record InventoryItem(String name, int count, int slot) {}
 
-    record Block(String name, int type, Vector3i position) {}
+    public record Block(String name, int type, Vector3i position) {}
 
-    record Entity(String name, String type, Vector3d position) {}
+    public record Entity(String name, String type, Vector3d position) {}
 
     /** tracked entity */
     private static class EntityState {
@@ -1195,7 +1195,7 @@ class MinecraftBot {
     // batch operations
 
     /** a block to place, {@code block} is an item name */
-    record Placement(Vector3i position, String block) {}
+    public record Placement(Vector3i position, String block) {}
 
     /**
      * @param done placed or dug
@@ -1203,7 +1203,7 @@ class MinecraftBot {
      * @param remaining left undone
      * @param missingItems item name to count which were not in the inventory
      */
-    record BatchResult(int done, int alreadyDone, int remaining, Map<String, Integer> missingItems, List<String> problems, boolean timedOut) {}
+    public record BatchResult(int done, int alreadyDone, int remaining, Map<String, Integer> missingItems, List<String> problems, boolean timedOut) {}
 
     /** wall variants of items, e.g. torch is placed as wall_torch against a wall */
     private boolean matches(int state, String item) {
