@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "vavi.games.minecraft.director.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["OnlineEmotesMixin", "PlayerInfoMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

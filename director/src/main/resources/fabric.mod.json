@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "mc-mcp-director",
+  "version": "${version}",
+  "name": "mc-mcp-director",
+  "description": "Dresses the bots in local skins and renders replays without touching the GUI",
+  "authors": ["umjammer"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["vavi.games.minecraft.director.Director"]
+  },
+  "mixins": ["mc-mcp-director.mixins.json"],
+  "depends": {
+    "fabricloader": "*",
+    "fabric-lifecycle-events-v1": "*",
+    "minecraft": "*",
+    "replaymod": "*"
+  }
+}

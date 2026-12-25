@@ -1,0 +1,14 @@
+{
+  "mcp": {
+    "servers": {
+      "minecraft": {
+        "type": "local",
+        "command": [
+          "java",
+          "-jar",
+          "target/mc-mcp-server-0.0.2-SNAPSHOT-all.jar"
+        ]
+      }
+    }
+  }
+}
